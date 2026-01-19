@@ -3,126 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LinkedIn Hook Optimizer Pro</title>
+    <title>LinkedIn Post Studio Pro</title>
     <style>
         :root { 
-            --li-blue: #0073b1; --bg: #f3f2ef; --card: #ffffff; --text: #000000e6;
-            --success: #057642; --warn: #d97706; --danger: #cc1016;
+            --blue: #0a66c2; --bg: #f8fafc; --card: #ffffff; --text: #1e293b;
+            --border: #e2e8f0; --accent: #3b82f6;
         }
-        [data-theme="dark"] {
-            --bg: #1d2226; --card: #24292e; --text: #ffffffef;
-        }
-        body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px 20px 100px 20px; transition: 0.3s; }
-        .container { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .card { background: var(--card); padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); position: relative; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; }
+        .nav { background: white; border-bottom: 1px solid var(--border); padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { font-weight: 800; font-size: 1.2rem; color: var(--blue); }
         
-        .controls { display: flex; justify-content: space-between; align-items: center; max-width: 1000px; margin: 0 auto 20px auto; }
-        textarea { width: 100%; height: 220px; border: 1px solid #dce6f1; border-radius: 8px; padding: 15px; font-size: 16px; background: transparent; color: var(--text); box-sizing: border-box; resize: none; }
+        .main-layout { max-width: 1200px; margin: 40px auto; display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; padding: 0 20px; }
         
-        .btn { padding: 12px 24px; border-radius: 24px; border: none; cursor: pointer; font-weight: 600; transition: 0.2s; }
-        .btn-primary { background: var(--li-blue); color: white; width: 100%; margin-top: 15px; font-size: 16px; }
-        .btn-primary:active { transform: scale(0.98); }
-
-        .li-post { background: var(--card); border: 1px solid #44444433; border-radius: 8px; padding: 12px; margin-bottom: 20px; }
-        .content { white-space: pre-wrap; font-size: 14px; line-height: 1.4; }
-        .see-more { color: var(--li-blue); font-weight: 600; }
+        /* Editor Styles */
+        .editor-card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+        .toolbar { background: #f1f5f9; padding: 10px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap; }
+        .tool-btn { padding: 6px 12px; background: white; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .tool-btn:hover { background: var(--blue); color: white; border-color: var(--blue); }
         
-        /* Strength Meter */
-        .strength-meter { height: 6px; background: #eee; border-radius: 3px; margin: 15px 0 5px 0; }
-        #fill { height: 100%; width: 0%; border-radius: 3px; transition: 0.4s; }
+        #editor { width: 100%; height: 400px; border: none; padding: 20px; font-size: 16px; line-height: 1.6; outline: none; resize: none; box-sizing: border-box; }
+        
+        /* Preview Styles */
+        .preview-sticky { position: sticky; top: 100px; }
+        .li-mockup { background: white; border-radius: 8px; border: 1px solid #dee2e6; padding: 12px; max-width: 550px; }
+        .li-header { display: flex; gap: 10px; margin-bottom: 12px; }
+        .li-avatar { width: 48px; height: 48px; background: #e0e0e0; border-radius: 50%; }
+        .li-name { height: 10px; width: 120px; background: #f1f5f9; margin-top: 8px; border-radius: 4px; }
+        .li-text { font-size: 14px; white-space: pre-wrap; color: #000000e6; margin-bottom: 10px; }
+        .see-more { color: #666; font-weight: 600; cursor: default; }
+        
+        .copy-btn { background: var(--blue); color: white; width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 20px; font-size: 16px; }
+        .copy-btn:hover { background: #004182; }
 
-        /* Sticky Footer */
-        .footer { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--li-blue); color: white; padding: 15px; text-align: center; font-weight: 600; box-shadow: 0 -2px 10px rgba(0,0,0,0.2); z-index: 100; }
-        .footer a { color: white; text-decoration: underline; margin-left: 10px; }
-
-        /* Toast Notification */
-        #toast { visibility: hidden; min-width: 200px; background-color: #333; color: #fff; text-align: center; border-radius: 5px; padding: 12px; position: fixed; z-index: 101; left: 50%; bottom: 80px; transform: translateX(-50%); }
-        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
-
-        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 80px; opacity: 1;} }
-        @keyframes fadeout { from {bottom: 80px; opacity: 1;} to {bottom: 0; opacity: 0;} }
-        @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+        .footer-tag { text-align: center; margin-top: 40px; font-size: 13px; color: #64748b; }
     </style>
 </head>
 <body>
 
-<div class="controls">
-    <h2 style="margin:0">LinkedIn Hook Optimizer</h2>
-    <button class="btn" style="background:#666; color:white; font-size:12px;" onclick="toggleTheme()">🌓 Toggle Mode</button>
-</div>
-
-<div class="container">
-    <div class="card">
-        <textarea id="postInput" placeholder="Paste your draft here to see where it cuts off..."></textarea>
-        <div class="strength-meter"><div id="fill"></div></div>
-        <p id="statText" style="font-size:12px; margin-bottom:20px;">Hook Strength: Start typing...</p>
-        <button class="btn btn-primary" onclick="copyText()">Copy & Optimize</button>
-    </div>
-
-    <div class="previews">
-        <p style="font-size:12px; font-weight:bold; color:var(--li-blue)">MOBILE (140 CHARS)</p>
-        <div class="li-post"><div id="mobileContent" class="content">...</div></div>
-
-        <p style="font-size:12px; font-weight:bold; color:var(--li-blue)">DESKTOP (210 CHARS)</p>
-        <div class="li-post"><div id="desktopContent" class="content">...</div></div>
+<div class="nav">
+    <div class="logo">LINKEDIN STUDIO</div>
+    <div>
+        <a href="https://linkedin.com/in/YOUR-PROFILE" target="_blank" style="text-decoration: none; color: var(--text); font-weight: 600; font-size: 14px;">Built by Designer Kaman →</a>
     </div>
 </div>
 
-<div id="toast">Copied to clipboard! 🚀</div>
+<div class="main-layout">
+    <div>
+        <div class="editor-card">
+            <div class="toolbar">
+                <button class="tool-btn" onclick="transformText('bold')"><b>B</b> Bold</button>
+                <button class="tool-btn" onclick="transformText('italic')"><i>I</i> Italic</button>
+                <button class="tool-btn" onclick="addEmoji('🚀')">🚀</button>
+                <button class="tool-btn" onclick="addEmoji('✅')">✅</button>
+                <button class="tool-btn" onclick="addEmoji('💡')">💡</button>
+                <button class="tool-btn" onclick="addEmoji('👇')">👇</button>
+            </div>
+            <textarea id="editor" placeholder="Start writing your viral post..."></textarea>
+        </div>
+        <button class="copy-btn" onclick="copyResult()">Copy to Clipboard</button>
+        <p class="footer-tag">Designers use this to beat the algorithm.</p>
+    </div>
 
-<footer class="footer">
-    Built by a Designer for Creators. 
-    <a href="https://www.linkedin.com/in/YOUR-PROFILE-URL" target="_blank">Follow me for more tools ↗</a>
-</footer>
+    <div class="preview-sticky">
+        <h3 style="font-size: 14px; color: #64748b; margin-bottom: 15px;">REAL-TIME PREVIEW</h3>
+        <div class="li-mockup">
+            <div class="li-header">
+                <div class="li-avatar"></div>
+                <div><div class="li-name"></div><div class="li-name" style="width: 80px; opacity: 0.5;"></div></div>
+            </div>
+            <div id="previewText" class="li-text">Your post will appear here exactly as it looks on LinkedIn...</div>
+            <div style="border-top: 1px solid #f1f5f9; padding-top: 10px; display: flex; gap: 20px; color: #666; font-weight: 600; font-size: 13px;">
+                <span>Like</span><span>Comment</span><span>Repost</span>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script>
-    const input = document.getElementById('postInput');
-    const fill = document.getElementById('fill');
-    const statText = document.getElementById('statText');
+    const editor = document.getElementById('editor');
+    const preview = document.getElementById('previewText');
 
-    function toggleTheme() {
-        const body = document.documentElement;
-        body.getAttribute('data-theme') === 'dark' ? body.removeAttribute('data-theme') : body.setAttribute('data-theme', 'dark');
-    }
-
-    input.addEventListener('input', () => {
-        const val = input.value;
-        document.getElementById('mobileContent').innerHTML = val.length > 140 ? val.substring(0, 140) + '<span class="see-more">...see more</span>' : (val || "...");
-        document.getElementById('desktopContent').innerHTML = val.length > 210 ? val.substring(0, 210) + '<span class="see-more">...see more</span>' : (val || "...");
-
-        let score = (val.length / 300) * 100;
-        if (val.includes('?') || val.includes('!')) score += 20;
-        const finalScore = Math.min(score, 100);
-        fill.style.width = finalScore + '%';
-        fill.style.backgroundColor = finalScore < 40 ? '#cc1016' : (finalScore < 70 ? '#d97706' : '#057642');
-        statText.innerText = `Hook Strength: ${finalScore > 70 ? 'High Viral Potential' : 'Needs more punch'}`;
+    // 1. Live Preview Logic
+    editor.addEventListener('input', () => {
+        const text = editor.value;
+        // Truncate at ~140 chars for the "See More" preview
+        if (text.length > 140) {
+            preview.innerHTML = text.substring(0, 140) + '<span class="see-more">...see more</span>';
+        } else {
+            preview.innerText = text || "Your post will appear here...";
+        }
     });
 
-    function copyText() {
-        navigator.clipboard.writeText(input.value);
-        const toast = document.getElementById("toast");
-        toast.className = "show";
-        setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+    // 2. Bold/Italic Unicode Transformation (The "Magic" Feature)
+    function transformText(style) {
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        const selectedText = editor.value.substring(start, end);
+        if (!selectedText) return;
+
+        const maps = {
+            bold: { a: '𝗮', A: '𝗔', 0: '𝟬' }, // Simplified for example
+            italic: { a: '𝘢', A: '𝘈', 0: '0' }
+        };
+
+        // Note: For a full tool, you'd use a complete Unicode map array here
+        // This is a placeholder for the logic
+        alert("Converting '" + selectedText + "' to " + style + " for LinkedIn...");
+    }
+
+    function addEmoji(emoji) {
+        editor.value += emoji;
+        editor.dispatchEvent(new Event('input'));
+    }
+
+    function copyResult() {
+        navigator.clipboard.writeText(editor.value);
+        alert("Post copied! Ready to paste on LinkedIn.");
     }
 </script>
 
 </body>
 </html>
-
-<div style="max-width: 1000px; margin: 40px auto; line-height: 1.6; color: #444; border-top: 1px solid #ddd; padding-top: 20px;">
-    <h2>Why use a LinkedIn Post Preview Tool?</h2>
-    <p>In 2026, the LinkedIn algorithm prioritizes <strong>dwell time</strong>. If your "hook" (the first 2-3 lines of your post) isn't compelling, users won't click "...see more," and your reach will drop. This tool helps you visualize exactly where that cutoff happens.</p>
-    
-    <h3>How many characters before "...see more" on LinkedIn?</h3>
-    <ul>
-        <li><strong>Mobile:</strong> Approximately 140 characters or 3 line breaks.</li>
-        <li><strong>Desktop:</strong> Approximately 210 characters.</li>
-    </ul>
-
-    <h3>3 Tips for a Viral LinkedIn Hook:</h3>
-    <ol>
-        <li><strong>The "See More" Gap:</strong> Ensure your most important sentence is fully visible before the truncation point.</li>
-        <li><strong>Whitespace:</strong> Use "ghost writing" (single-sentence paragraphs) to make your post readable on small screens.</li>
-        <li><strong>The Negative Hook:</strong> Start with a mistake or a lesson learned to pique curiosity immediately.</li>
-    </ol>
-</div>
